@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+# Date after which the check run is named "Maestro - ..." for v3 users.
+SUNSET_DATE="SET_BEFORE_RELEASE"
+
+echo "::warning title=Maestro Cloud check rename::On $SUNSET_DATE the Maestro Cloud check on your pull requests will be renamed from \"Robin - …\" to \"Maestro - …\". If you require it in branch protection, upgrade to mobile-dev-inc/action-maestro-cloud@v4 and update the required check: https://docs.maestro.dev/maestro-cloud/ci-cd-integration/pull-request-integration"
+
 # Resolve the action root (one level up from scripts/) so we can locate
 # dist/postprocess.js regardless of where the script is invoked from.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -10,6 +10,25 @@ echo "::warning title=Maestro Cloud check rename::On $SUNSET_DATE the Maestro Cl
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ACTION_DIR="$(dirname "$SCRIPT_DIR")"
 
+# Oldest Maestro CLI that forwards MAESTRO_GH_ACTION_VERSION as the
+# X-GH-ACTION-VERSION header. TODO: confirm against the actual CLI release
+# before v4 ships.
+MIN_CLI_VERSION="2.14.0"
+
+# Fail fast: an older CLI would silently upload without the header and the
+# backend would name the GitHub check "Robin - ...", stranding PRs for anyone
+# whose branch protection already requires "Maestro - ...".
+CLI_VERSION=$(maestro --version 2>/dev/null | tail -n 1 | tr -d '[:space:]')
+CLI_VERSION_OK=""
+if [[ "$CLI_VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+  LOWEST=$(printf '%s\n%s\n' "$MIN_CLI_VERSION" "$CLI_VERSION" | sort -V | head -n 1)
+  [ "$LOWEST" = "$MIN_CLI_VERSION" ] && CLI_VERSION_OK=1
+fi
+if [ -z "$CLI_VERSION_OK" ]; then
+  echo "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION (found: ${CLI_VERSION:-unknown}). Remove the maestro-cli-version input to use the latest CLI, or raise it to $MIN_CLI_VERSION or newer."
+  exit 1
+fi
+
 env_args=()
 if [ -n "$MDEV_ENV" ]; then
   while IFS= read -r line; do

@@ -17,6 +17,9 @@ setup() {
   export PATH="$FAKE_DIR:$PATH"
   export FAKE_MAESTRO_ARGS_FILE="${BATS_TEST_TMPDIR}/args"
   export FAKE_MAESTRO_MODE="default"
+  MIN_CLI_VERSION="$(sed -n 's/^MIN_CLI_VERSION="\(.*\)"$/\1/p' "$SCRIPT")"
+  export MIN_CLI_VERSION
+  export FAKE_MAESTRO_VERSION="$MIN_CLI_VERSION"
   export GITHUB_OUTPUT="${BATS_TEST_TMPDIR}/github_output"
   : > "$GITHUB_OUTPUT"
 
@@ -339,4 +342,48 @@ assert_args_contain() {
   run_script
   assert_success
   ! grep -qF "MAESTRO_CLOUD_UPLOAD_STATUS" "$GITHUB_OUTPUT"
+}
+
+# A version always lower than MIN_CLI_VERSION (one minor down, patch 0).
+below_min_cli() {
+  echo "$MIN_CLI_VERSION" | awk -F. '{ printf "%d.%d.0\n", $1, ($2 > 0 ? $2 - 1 : 0) }'
+}
+
+@test "MIN_CLI_VERSION is defined in the script" {
+  [ -n "$MIN_CLI_VERSION" ]
+}
+
+@test "fails with a clear error when the CLI is older than MIN_CLI_VERSION" {
+  export FAKE_MAESTRO_VERSION="$(below_min_cli)"
+  run_script
+  assert_failure
+  assert_output --partial "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION"
+  assert_output --partial "maestro-cli-version"
+  [ ! -s "$FAKE_MAESTRO_ARGS_FILE" ]
+}
+
+@test "runs when the CLI is MIN_CLI_VERSION" {
+  export FAKE_MAESTRO_VERSION="$MIN_CLI_VERSION"
+  run_script
+  assert_success
+  assert_args_contain "--flows flows"
+}
+
+@test "runs when the CLI is newer than MIN_CLI_VERSION" {
+  export FAKE_MAESTRO_VERSION="99.0.0"
+  run_script
+  assert_success
+}
+
+@test "tolerates whitespace around the CLI version" {
+  export FAKE_MAESTRO_VERSION="  $MIN_CLI_VERSION  "
+  run_script
+  assert_success
+}
+
+@test "fails when the CLI version is not parseable" {
+  export FAKE_MAESTRO_VERSION="garbage"
+  run_script
+  assert_failure
+  assert_output --partial "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION"
 }

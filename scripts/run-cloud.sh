@@ -5,13 +5,9 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ACTION_DIR="$(dirname "$SCRIPT_DIR")"
 
-# Oldest Maestro CLI that forwards MAESTRO_GH_ACTION_VERSION as the
-# X-GH-ACTION-VERSION header.
+# v4 needs a CLI that forwards MAESTRO_GH_ACTION_VERSION; an older one would quietly get the "Robin" check name.
 MIN_CLI_VERSION="2.14.0"
 
-# Fail fast: an older CLI would silently upload without the header and the
-# backend would name the GitHub check "Robin - ...", stranding PRs for anyone
-# whose branch protection already requires "Maestro - ...".
 CLI_VERSION=$(maestro --version 2>/dev/null | tail -n 1 | tr -d '[:space:]')
 CLI_VERSION_OK=""
 if [[ "$CLI_VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then

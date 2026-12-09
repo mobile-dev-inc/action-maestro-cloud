@@ -349,17 +349,15 @@ To switch the device locale on a remote device from a default one (en_US) `devic
 
 ## Upgrading from v3
 
-v4 renames the GitHub check run that Maestro Cloud posts on pull requests from `Robin - …` to `Maestro - …`. It also removes the deprecated `android-api-level` and `ios-version` inputs. Use `device-os` instead (e.g. `device-os: android-33` or `device-os: iOS-18-2`).
+v4 renames the PR check from `Robin - …` to `Maestro - …` and removes the `android-api-level` and `ios-version` inputs (use `device-os`, e.g. `android-33` or `iOS-18-2`). It needs Maestro CLI 2.14.0 or newer. The default installs the latest, so this only matters if you set `maestro-cli-version`.
 
-If you require the check in branch protection, swap the required check when you upgrade:
+If you require the check in branch protection:
 
 1. Remove `Robin - …` from the required checks.
 2. Merge the PR that upgrades to `@v4`.
 3. Once `Maestro - …` has run on a PR, add it as a required check.
 
-Teams that allow it can instead merge the upgrade PR with an admin bypass, then swap the rule.
-
-If you don't require the check, you don't need to do anything. For more on pull request checks, see the [pull request integration docs](https://docs.maestro.dev/maestro-cloud/ci-cd-integration/pull-request-integration).
+Or merge the upgrade PR with an admin bypass, then swap the rule.
 
 ## Outputs
 

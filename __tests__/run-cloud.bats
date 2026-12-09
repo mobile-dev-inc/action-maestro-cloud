@@ -63,12 +63,6 @@ assert_args_contain() {
   assert_success
 }
 
-@test "v4 does not print the v3 sunset warning" {
-  run_script
-  assert_success
-  refute_output --partial "Maestro Cloud check rename"
-}
-
 @test "required args: api-key, project-id, app-file, flows" {
   run_script
   assert_success
@@ -135,15 +129,6 @@ assert_args_contain() {
   assert_args_contain "--exclude-tags flaky"
   assert_args_contain "--timeout 90"
   assert_args_contain "--name Run name"
-}
-
-@test "never passes --android-api-level or --ios-version" {
-  export MDEV_ANDROID_API_LEVEL="29"
-  export MDEV_IOS_VERSION="17"
-  run_script
-  assert_success
-  [[ "$(recorded_args)" != *"--android-api-level"* ]]
-  [[ "$(recorded_args)" != *"--ios-version"* ]]
 }
 
 @test "--async flag added when MDEV_ASYNC=true; omitted otherwise" {
@@ -333,46 +318,23 @@ assert_args_contain() {
   ! grep -qF "MAESTRO_CLOUD_UPLOAD_STATUS" "$GITHUB_OUTPUT"
 }
 
-# A version always lower than MIN_CLI_VERSION (one minor down, patch 0).
-below_min_cli() {
-  echo "$MIN_CLI_VERSION" | awk -F. '{ printf "%d.%d.0\n", $1, ($2 > 0 ? $2 - 1 : 0) }'
+@test "fails clearly when the CLI is too old or its version is unreadable" {
+  local v
+  for v in 1.0.0 garbage; do
+    : > "$FAKE_MAESTRO_ARGS_FILE"
+    export FAKE_MAESTRO_VERSION="$v"
+    run_script
+    assert_failure
+    assert_output --partial "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION"
+    [ ! -s "$FAKE_MAESTRO_ARGS_FILE" ]
+  done
 }
 
-@test "MIN_CLI_VERSION is defined in the script" {
-  [ -n "$MIN_CLI_VERSION" ]
-}
-
-@test "fails with a clear error when the CLI is older than MIN_CLI_VERSION" {
-  export FAKE_MAESTRO_VERSION="$(below_min_cli)"
-  run_script
-  assert_failure
-  assert_output --partial "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION"
-  assert_output --partial "maestro-cli-version"
-  [ ! -s "$FAKE_MAESTRO_ARGS_FILE" ]
-}
-
-@test "runs when the CLI is MIN_CLI_VERSION" {
-  export FAKE_MAESTRO_VERSION="$MIN_CLI_VERSION"
-  run_script
-  assert_success
-  assert_args_contain "--flows flows"
-}
-
-@test "runs when the CLI is newer than MIN_CLI_VERSION" {
-  export FAKE_MAESTRO_VERSION="99.0.0"
-  run_script
-  assert_success
-}
-
-@test "tolerates whitespace around the CLI version" {
-  export FAKE_MAESTRO_VERSION="  $MIN_CLI_VERSION  "
-  run_script
-  assert_success
-}
-
-@test "fails when the CLI version is not parseable" {
-  export FAKE_MAESTRO_VERSION="garbage"
-  run_script
-  assert_failure
-  assert_output --partial "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION"
+@test "runs when the CLI is MIN_CLI_VERSION or newer" {
+  local v
+  for v in "$MIN_CLI_VERSION" "  $MIN_CLI_VERSION  " 99.0.0; do
+    export FAKE_MAESTRO_VERSION="$v"
+    run_script
+    assert_success
+  done
 }

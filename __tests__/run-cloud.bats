@@ -60,6 +60,23 @@ assert_args_contain() {
   assert_success
 }
 
+@test "prints a sunset warning annotation" {
+  local sunset
+  sunset="$(sed -n 's/^SUNSET_DATE="\(.*\)"$/\1/p' "$SCRIPT")"
+  [ -n "$sunset" ]
+  run_script
+  assert_success
+  assert_output --partial "::warning title=Maestro Cloud check rename::"
+  assert_output --partial "$sunset"
+  assert_output --partial "@v4"
+}
+
+@test "SUNSET_DATE is set to a real date before release" {
+  local sunset
+  sunset="$(sed -n 's/^SUNSET_DATE="\(.*\)"$/\1/p' "$SCRIPT")"
+  [[ "$sunset" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+}
+
 @test "required args: api-key, project-id, app-file, flows" {
   run_script
   assert_success

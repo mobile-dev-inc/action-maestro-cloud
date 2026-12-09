@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Date after which the check run is named "Maestro - ..." for v3 users.
-SUNSET_DATE="SET_BEFORE_RELEASE"
+# Date on which the check run is renamed to "Maestro - ..." for v3 users.
+SUNSET_DATE="2027-01-15"
 
 echo "::warning title=Maestro Cloud check rename::On $SUNSET_DATE the Maestro Cloud check on your pull requests will be renamed from \"Robin - …\" to \"Maestro - …\". If you require it in branch protection, upgrade to mobile-dev-inc/action-maestro-cloud@v4 and update the required check: https://docs.maestro.dev/maestro-cloud/ci-cd-integration/pull-request-integration"
 

@@ -35219,24 +35219,23 @@ function main() {
             // 5. Tag passthrough
             exportMdev('MDEV_INCLUDE_TAGS', core.getInput('include-tags'));
             exportMdev('MDEV_EXCLUDE_TAGS', core.getInput('exclude-tags'));
-            // 6. Deprecated inputs (warnings come from action.yml deprecationMessage)
-            // 7. Files (with glob expansion to preserve action's historical contract;
+            // 6. Files (with glob expansion to preserve action's historical contract;
             // the Maestro CLI itself does not expand globs in --app-file / --mapping)
             exportMdev('MDEV_APP_FILE', appFile ? yield resolveFileGlob(appFile, 'app-file') : '');
             exportMdev('MDEV_APP_BINARY_ID', appBinaryId);
             const mappingFile = core.getInput('mapping-file');
             exportMdev('MDEV_MAPPING_FILE', mappingFile ? yield resolveFileGlob(mappingFile, 'mapping-file') : '');
-            // 8. Device knobs (inputs already read in section 3)
+            // 7. Device knobs (inputs already read in section 3)
             exportMdev('MDEV_DEVICE_OS', deviceOs);
             exportMdev('MDEV_DEVICE_LOCALE', deviceLocale);
             exportMdev('MDEV_DEVICE_MODEL', deviceModel);
             exportMdev('MDEV_PRIORITY', core.getInput('priority'));
-            // 9. Async + timeout + workspace
+            // 8. Async + timeout + workspace
             const async = core.getInput('async');
             exportMdev('MDEV_ASYNC', async === 'true' ? 'true' : '');
             exportMdev('MDEV_TIMEOUT', core.getInput('timeout'));
             exportMdev('MDEV_WORKSPACE', core.getInput('workspace'));
-            // 10. GitHub context metadata
+            // 9. GitHub context metadata
             const ctx = github.context;
             exportMdev('MDEV_REPO_OWNER', ctx.repo.owner);
             exportMdev('MDEV_REPO_NAME', ctx.repo.repo);

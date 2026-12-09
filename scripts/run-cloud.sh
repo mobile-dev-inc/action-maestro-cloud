@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
 
-# Date on which the check run is renamed to "Maestro - ..." for v3 users.
-SUNSET_DATE="2027-01-15"
-
-echo "::warning title=Maestro Cloud check rename::On $SUNSET_DATE the Maestro Cloud check on your pull requests will be renamed from \"Robin - …\" to \"Maestro - …\". If you require it in branch protection, upgrade to mobile-dev-inc/action-maestro-cloud@v4 and update the required check: https://docs.maestro.dev/maestro-cloud/ci-cd-integration/pull-request-integration"
-
 # Resolve the action root (one level up from scripts/) so we can locate
 # dist/postprocess.js regardless of where the script is invoked from.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ACTION_DIR="$(dirname "$SCRIPT_DIR")"
 
 # Oldest Maestro CLI that forwards MAESTRO_GH_ACTION_VERSION as the
-# X-GH-ACTION-VERSION header. TODO: confirm against the actual CLI release
-# before v4 ships.
+# X-GH-ACTION-VERSION header.
 MIN_CLI_VERSION="2.14.0"
 
 # Fail fast: an older CLI would silently upload without the header and the

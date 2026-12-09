@@ -31,7 +31,7 @@ setup() {
         MDEV_REPO_NAME MDEV_PR_ID MDEV_APP_BINARY_ID MDEV_MAPPING_FILE \
         MDEV_DEVICE_OS MDEV_DEVICE_LOCALE MDEV_DEVICE_MODEL MDEV_PRIORITY \
         MDEV_INCLUDE_TAGS MDEV_EXCLUDE_TAGS MDEV_TIMEOUT MDEV_ASYNC \
-        MDEV_ANDROID_API_LEVEL MDEV_IOS_VERSION MDEV_ENV
+        MDEV_ENV
 }
 
 run_script() {
@@ -145,13 +145,13 @@ assert_args_contain() {
   assert_args_contain "--name Run name"
 }
 
-@test "deprecated --android-api-level and --ios-version still pass" {
+@test "never passes --android-api-level or --ios-version" {
   export MDEV_ANDROID_API_LEVEL="29"
   export MDEV_IOS_VERSION="17"
   run_script
   assert_success
-  assert_args_contain "--android-api-level 29"
-  assert_args_contain "--ios-version 17"
+  [[ "$(recorded_args)" != *"--android-api-level"* ]]
+  [[ "$(recorded_args)" != *"--ios-version"* ]]
 }
 
 @test "--async flag added when MDEV_ASYNC=true; omitted otherwise" {

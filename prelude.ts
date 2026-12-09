@@ -127,8 +127,6 @@ export async function main(): Promise<void> {
     exportMdev('MDEV_EXCLUDE_TAGS', core.getInput('exclude-tags'))
 
     // 6. Deprecated inputs (warnings come from action.yml deprecationMessage)
-    exportMdev('MDEV_ANDROID_API_LEVEL', core.getInput('android-api-level'))
-    exportMdev('MDEV_IOS_VERSION', core.getInput('ios-version'))
 
     // 7. Files (with glob expansion to preserve action's historical contract;
     // the Maestro CLI itself does not expand globs in --app-file / --mapping)

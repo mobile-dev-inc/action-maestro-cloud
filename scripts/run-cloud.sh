@@ -55,8 +55,6 @@ CLOUD_COMMAND=(maestro cloud
   ${MDEV_EXCLUDE_TAGS:+--exclude-tags "$MDEV_EXCLUDE_TAGS"}
   ${MDEV_TIMEOUT:+--timeout "$MDEV_TIMEOUT"}
   ${MDEV_ASYNC:+--async}
-  ${MDEV_ANDROID_API_LEVEL:+--android-api-level "$MDEV_ANDROID_API_LEVEL"}
-  ${MDEV_IOS_VERSION:+--ios-version "$MDEV_IOS_VERSION"}
   "${format_args[@]+"${format_args[@]}"}"
   "${env_args[@]+"${env_args[@]}"}"
   --flows "${MDEV_WORKSPACE:-.maestro}"

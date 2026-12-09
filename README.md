@@ -21,15 +21,16 @@ Run your Flows on [Maestro Cloud](https://app.maestro.dev).
 - [Running Web tests](#running-web-tests)
 - [Using an already uploaded App](#using-an-already-uploaded-app)
 - [Configuring the locale for the device where the flows will be executed](#configuring-the-locale-for-the-device-where-the-flows-will-be-executed)
+- [Upgrading from v3](#upgrading-from-v3)
 - [Outputs](#outputs)
   - [Output types](#output-types)
 
 ## Using the action
 
-Add the following to your workflow. Note that you can use the `v3` tag if you want to keep using the latest version of the action, which will automatically resolve to all `v3.minor.patch` versions as they get published.
+Add the following to your workflow. Note that you can use the `v4` tag if you want to keep using the latest version of the action, which will automatically resolve to all `v4.minor.patch` versions as they get published.
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2' # replace this with your actual project id
@@ -41,7 +42,6 @@ Add the following to your workflow. Note that you can use the `v3` tag if you wa
 | Key                 | Required                 | Description                                                                                                                                                                                |
 | ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `api-key`           | Yes                      | Your Maestro Cloud API key                                                                                                                                                                 |
-| `android-api-level` | No                       | **Deprecated.** Use `device-os` instead (e.g. `android-33`).                                                                                                                               |
 | `app-file`          | Yes for Android/iOS (or `app-binary-id`) | Path to the app file to upload. Must be omitted for web tests (`device-os: web`).                                                                                                                                                            |
 | `app-binary-id`     | Yes for Android/iOS (or `app-file`) | The ID of a previously uploaded app-file. Must be omitted for web tests (`device-os: web`).                                                                                                                                                  |
 | `async`             | No                       | Whether to start the flow and exit the action (defaults to `false`)                                                                                                                        |
@@ -93,7 +93,7 @@ For more information on triggering workflows, check out [GitHub's documentation]
 ## Android
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -107,7 +107,7 @@ For more information on triggering workflows, check out [GitHub's documentation]
 Include the ProGuard mapping file to deobfuscate Android performance traces:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -118,7 +118,7 @@ Include the ProGuard mapping file to deobfuscate Android performance traces:
 ## iOS
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -131,7 +131,7 @@ Include the ProGuard mapping file to deobfuscate Android performance traces:
 ### .dSYM file
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -146,7 +146,7 @@ Include the ProGuard mapping file to deobfuscate Android performance traces:
 By default, the action is looking for a `.maestro` folder with Maestro flows in the root directory of the project. If you would like to customize this behaviour, you can override it with a `workspace` argument:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -165,7 +165,7 @@ A name will automatically be provided according to the following order:
 If you want to override this behaviour and specify your own name, you can do so by setting the `name` argument:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -206,7 +206,7 @@ jobs:
           HEAD_REF=$(gh pr view "$PR_NUMBER" --json headRefName --jq '.headRefName')
           echo "branch=$HEAD_REF" >> $GITHUB_OUTPUT
 
-      - uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+      - uses: mobile-dev-inc/action-maestro-cloud@v4
         with:
           api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
           project-id: 'proj_01example0example1example2'
@@ -219,7 +219,7 @@ jobs:
 If you don't want the action to wait until the Upload has been completed as is the default behaviour, set the `async` argument to `true`:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -230,7 +230,7 @@ If you don't want the action to wait until the Upload has been completed as is t
 Alternatively, you might want to still wait for the action but would like to configure the timeout period, set `timeout` argument to a number of minutes:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -243,7 +243,7 @@ Alternatively, you might want to still wait for the action but would like to con
 If you want to pass environment variables along with your upload, add a multiline `env` argument:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -260,7 +260,7 @@ You can use Maestro [Tags](https://maestro.mobile.dev/cli/tags) to filter which 
 You can either pass a single value, or comma-separated (`,`) values.
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -281,7 +281,7 @@ Supported values:
 iOS example:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -293,7 +293,7 @@ iOS example:
 Android example:
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -302,15 +302,13 @@ Android example:
     device-os: android-33
 ```
 
-> **Note:** The previous `android-api-level` and `ios-version` inputs are deprecated. They still work but will emit a deprecation warning — switch to `device-os` (e.g. `device-os: android-33` or `device-os: iOS-18-2`).
-
 ## Running Web tests
 
 If your workspace contains Web tests that are supposed to run on a real browser, specify `device-os` as `web`.
 You don't have to specify `app-file`.
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -323,13 +321,13 @@ You can use an already uploaded binary in Maestro Cloud using the `app-binary-id
 
 ```yaml
 - id: upload
-  uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+  uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
     app-file: app.zip
 
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
@@ -341,13 +339,25 @@ You can use an already uploaded binary in Maestro Cloud using the `app-binary-id
 To switch the device locale on a remote device from a default one (en_US) `device-locale` parameter should be used. The value is a combination of lowercase ISO-639-1 code and uppercase ISO-3166-1 code, i.e. "de_DE" for Germany.
 
 ```yaml
-- uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+- uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'
     app-file: app.zip
     device-locale: de_DE
 ```
+
+## Upgrading from v3
+
+v4 renames the PR check from `Robin - …` to `Maestro - …` and removes the `android-api-level` and `ios-version` inputs (use `device-os`, e.g. `android-33` or `iOS-18-2`). It needs Maestro CLI 2.14.0 or newer. The default installs the latest, so this only matters if you set `maestro-cli-version`.
+
+If you require the check in branch protection:
+
+1. Remove `Robin - …` from the required checks.
+2. Merge the PR that upgrades to `@v4`.
+3. Once `Maestro - …` has run on a PR, add it as a required check.
+
+Or merge the upgrade PR with an admin bypass, then swap the rule.
 
 ## Outputs
 
@@ -362,7 +372,7 @@ In order to access these variables you can use the following approach:
 
 ```yaml
 - id: upload
-  uses: mobile-dev-inc/action-maestro-cloud@v3.1.0
+  uses: mobile-dev-inc/action-maestro-cloud@v4
   with:
     api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
     project-id: 'proj_01example0example1example2'

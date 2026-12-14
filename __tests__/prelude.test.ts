@@ -414,51 +414,6 @@ describe('tag passthrough', () => {
   })
 })
 
-describe('deprecated inputs', () => {
-  let exportedVars: Record<string, string>
-  let failures: string[]
-
-  beforeEach(() => {
-    ;(github as any).context = JSON.parse(JSON.stringify(baseContext))
-    exportedVars = {}
-    failures = []
-    jest.spyOn(core, 'exportVariable').mockImplementation((k, v) => {
-      exportedVars[k] = String(v)
-    })
-    jest.spyOn(core, 'setFailed').mockImplementation((m) => {
-      failures.push(typeof m === 'string' ? m : m.message)
-    })
-  })
-
-  afterEach(() => {
-    jest.restoreAllMocks()
-    for (const k of Object.keys(process.env)) {
-      if (k.startsWith('INPUT_')) delete process.env[k]
-    }
-  })
-
-  it('forwards android-api-level', async () => {
-    setInputs({ ...required, 'app-file': 'a.apk', 'android-api-level': '29' })
-    await main()
-    expect(exportedVars.MDEV_ANDROID_API_LEVEL).toBe('29')
-  })
-
-  it('forwards ios-version', async () => {
-    setInputs({ ...required, 'app-file': 'a.apk', 'ios-version': '17' })
-    await main()
-    expect(exportedVars.MDEV_IOS_VERSION).toBe('17')
-  })
-
-  it('exports deprecated MDEV_* vars as empty when inputs are absent', async () => {
-    // Empty exports are deliberate: they overwrite any stale value left by a
-    // prior step's invocation in the same job ($GITHUB_ENV is cumulative).
-    setInputs({ ...required, 'app-file': 'a.apk' })
-    await main()
-    expect(exportedVars.MDEV_ANDROID_API_LEVEL).toBe('')
-    expect(exportedVars.MDEV_IOS_VERSION).toBe('')
-  })
-})
-
 describe('remaining MDEV exports', () => {
   let exportedVars: Record<string, string>
   let warnings: string[]
@@ -704,7 +659,6 @@ describe('overwrite behavior across invocations', () => {
       'MDEV_API_KEY', 'MDEV_PROJECT_ID', 'MDEV_API_URL',
       'MDEV_BRANCH', 'MDEV_NAME', 'MDEV_ENV',
       'MDEV_INCLUDE_TAGS', 'MDEV_EXCLUDE_TAGS',
-      'MDEV_ANDROID_API_LEVEL', 'MDEV_IOS_VERSION',
       'MDEV_APP_FILE', 'MDEV_APP_BINARY_ID', 'MDEV_MAPPING_FILE',
       'MDEV_DEVICE_OS', 'MDEV_DEVICE_LOCALE', 'MDEV_DEVICE_MODEL', 'MDEV_PRIORITY',
       'MDEV_ASYNC', 'MDEV_TIMEOUT', 'MDEV_WORKSPACE',

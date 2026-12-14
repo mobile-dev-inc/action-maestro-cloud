@@ -17,6 +17,9 @@ setup() {
   export PATH="$FAKE_DIR:$PATH"
   export FAKE_MAESTRO_ARGS_FILE="${BATS_TEST_TMPDIR}/args"
   export FAKE_MAESTRO_MODE="default"
+  MIN_CLI_VERSION="$(sed -n 's/^MIN_CLI_VERSION="\(.*\)"$/\1/p' "$SCRIPT")"
+  export MIN_CLI_VERSION
+  export FAKE_MAESTRO_VERSION="$MIN_CLI_VERSION"
   export GITHUB_OUTPUT="${BATS_TEST_TMPDIR}/github_output"
   : > "$GITHUB_OUTPUT"
 
@@ -31,7 +34,7 @@ setup() {
         MDEV_REPO_NAME MDEV_PR_ID MDEV_APP_BINARY_ID MDEV_MAPPING_FILE \
         MDEV_DEVICE_OS MDEV_DEVICE_LOCALE MDEV_DEVICE_MODEL MDEV_PRIORITY \
         MDEV_INCLUDE_TAGS MDEV_EXCLUDE_TAGS MDEV_TIMEOUT MDEV_ASYNC \
-        MDEV_ANDROID_API_LEVEL MDEV_IOS_VERSION MDEV_ENV
+        MDEV_ENV
 }
 
 run_script() {
@@ -58,23 +61,6 @@ assert_args_contain() {
 @test "smoke: stub script runs without crashing" {
   run_script
   assert_success
-}
-
-@test "prints a sunset warning annotation" {
-  local sunset
-  sunset="$(sed -n 's/^SUNSET_DATE="\(.*\)"$/\1/p' "$SCRIPT")"
-  [ -n "$sunset" ]
-  run_script
-  assert_success
-  assert_output --partial "::warning title=Maestro Cloud check rename::"
-  assert_output --partial "$sunset"
-  assert_output --partial "@v4"
-}
-
-@test "SUNSET_DATE is set to a real date before release" {
-  local sunset
-  sunset="$(sed -n 's/^SUNSET_DATE="\(.*\)"$/\1/p' "$SCRIPT")"
-  [[ "$sunset" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
 }
 
 @test "required args: api-key, project-id, app-file, flows" {
@@ -143,15 +129,6 @@ assert_args_contain() {
   assert_args_contain "--exclude-tags flaky"
   assert_args_contain "--timeout 90"
   assert_args_contain "--name Run name"
-}
-
-@test "deprecated --android-api-level and --ios-version still pass" {
-  export MDEV_ANDROID_API_LEVEL="29"
-  export MDEV_IOS_VERSION="17"
-  run_script
-  assert_success
-  assert_args_contain "--android-api-level 29"
-  assert_args_contain "--ios-version 17"
 }
 
 @test "--async flag added when MDEV_ASYNC=true; omitted otherwise" {
@@ -339,4 +316,25 @@ assert_args_contain() {
   run_script
   assert_success
   ! grep -qF "MAESTRO_CLOUD_UPLOAD_STATUS" "$GITHUB_OUTPUT"
+}
+
+@test "fails clearly when the CLI is too old or its version is unreadable" {
+  local v
+  for v in 1.0.0 garbage; do
+    : > "$FAKE_MAESTRO_ARGS_FILE"
+    export FAKE_MAESTRO_VERSION="$v"
+    run_script
+    assert_failure
+    assert_output --partial "::error::action-maestro-cloud v4 needs Maestro CLI >= $MIN_CLI_VERSION"
+    [ ! -s "$FAKE_MAESTRO_ARGS_FILE" ]
+  done
+}
+
+@test "runs when the CLI is MIN_CLI_VERSION or newer" {
+  local v
+  for v in "$MIN_CLI_VERSION" "  $MIN_CLI_VERSION  " 99.0.0; do
+    export FAKE_MAESTRO_VERSION="$v"
+    run_script
+    assert_success
+  done
 }

@@ -2,6 +2,11 @@
 # Fake maestro CLI for bats tests. Records its argv to $FAKE_MAESTRO_ARGS_FILE,
 # emits canned stdout based on $FAKE_MAESTRO_MODE, and writes a fake junit XML
 # to whatever path follows --output (so the post-processor has data to parse).
+if [ "$1" = "--version" ]; then
+  echo "${FAKE_MAESTRO_VERSION:-}"
+  exit 0
+fi
+
 echo "$@" > "$FAKE_MAESTRO_ARGS_FILE"
 
 # Locate --output so we can write a fake junit report there.

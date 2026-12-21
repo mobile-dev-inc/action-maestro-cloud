@@ -85,6 +85,74 @@ describe('parseJunit', () => {
     ])
   })
 
+  it('reads the Maestro Cloud run of each flow from its properties', () => {
+    const xml = `<testsuites>
+      <testsuite name="Test Suite">
+        <properties>
+          <property name="cloud.uploadId" value="mupload_1"/>
+          <property name="cloud.url" value="https://app.maestro.dev/project/proj_1/maestro-test/app/app_1/upload/mupload_1"/>
+        </properties>
+        <testcase name="login" classname="login" status="SUCCESS">
+          <properties>
+            <property name="cloud.runId" value="run_aaa"/>
+            <property name="cloud.runUrl" value="https://app.maestro.dev/project/proj_1/maestro-test/flow/run_aaa"/>
+            <property name="testCaseId" value="TC-001"/>
+          </properties>
+        </testcase>
+        <testcase name="checkout" classname="checkout" status="ERROR">
+          <properties>
+            <property name="cloud.runId" value="run_bbb"/>
+            <property name="cloud.runUrl" value="https://app.maestro.dev/project/proj_1/maestro-test/flow/run_bbb"/>
+          </properties>
+          <failure>Element not found</failure>
+        </testcase>
+      </testsuite>
+    </testsuites>`
+    expect(parseJunit(xml)).toEqual([
+      {
+        name: 'login',
+        status: 'SUCCESS',
+        errors: [],
+        runId: 'run_aaa',
+        runUrl: 'https://app.maestro.dev/project/proj_1/maestro-test/flow/run_aaa',
+      },
+      {
+        name: 'checkout',
+        status: 'ERROR',
+        errors: ['Element not found'],
+        runId: 'run_bbb',
+        runUrl: 'https://app.maestro.dev/project/proj_1/maestro-test/flow/run_bbb',
+      },
+    ])
+  })
+
+  it('reads a single cloud property without the other', () => {
+    const xml = `<testsuites><testsuite>
+      <testcase name="login" classname="login" status="SUCCESS">
+        <properties>
+          <property name="cloud.runId" value="run_aaa"/>
+        </properties>
+      </testcase>
+    </testsuite></testsuites>`
+    expect(parseJunit(xml)).toEqual([
+      { name: 'login', status: 'SUCCESS', errors: [], runId: 'run_aaa' },
+    ])
+  })
+
+  it('leaves out empty cloud properties', () => {
+    const xml = `<testsuites><testsuite>
+      <testcase name="login" classname="login" status="SUCCESS">
+        <properties>
+          <property name="cloud.runId" value=""/>
+          <property name="cloud.runUrl" value=""/>
+        </properties>
+      </testcase>
+    </testsuite></testsuites>`
+    expect(parseJunit(xml)).toEqual([
+      { name: 'login', status: 'SUCCESS', errors: [] },
+    ])
+  })
+
   it('preserves multiline failure messages', () => {
     const xml = `<testsuites><testsuite>
       <testcase name="a" classname="a" status="ERROR">

@@ -25702,9 +25702,24 @@ const parser = new fast_xml_parser_1.XMLParser({
     attributeNamePrefix: '',
     parseAttributeValue: false,
     trimValues: true,
-    // testsuite/testcase/failure can repeat. Forcing arrays makes shape predictable.
-    isArray: (name) => name === 'testsuite' || name === 'testcase' || name === 'failure',
+    // testsuite/testcase/failure/property can repeat. Forcing arrays makes shape predictable.
+    isArray: (name) => name === 'testsuite' ||
+        name === 'testcase' ||
+        name === 'failure' ||
+        name === 'property',
 });
+function cloudRunLink(testcase) {
+    var _a, _b;
+    const properties = (_b = (_a = testcase.properties) === null || _a === void 0 ? void 0 : _a.property) !== null && _b !== void 0 ? _b : [];
+    const valueOf = (name) => {
+        var _a;
+        const value = (_a = properties.find((p) => (p === null || p === void 0 ? void 0 : p.name) === name)) === null || _a === void 0 ? void 0 : _a.value;
+        return typeof value === 'string' && value.length > 0 ? value : undefined;
+    };
+    const runId = valueOf('cloud.runId');
+    const runUrl = valueOf('cloud.runUrl');
+    return Object.assign(Object.assign({}, (runId !== undefined && { runId })), (runUrl !== undefined && { runUrl }));
+}
 function extractMessage(node) {
     if (node === null || node === undefined)
         return '';
@@ -25734,11 +25749,7 @@ function parseJunit(xml) {
             const errors = ((_d = tc.failure) !== null && _d !== void 0 ? _d : [])
                 .map(extractMessage)
                 .filter((m) => m.length > 0);
-            flows.push({
-                name: String(tc.name),
-                status: String(tc.status),
-                errors,
-            });
+            flows.push(Object.assign({ name: String(tc.name), status: String(tc.status), errors }, cloudRunLink(tc)));
         }
     }
     return flows;

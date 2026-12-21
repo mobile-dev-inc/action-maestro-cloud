@@ -6,6 +6,8 @@ export interface FlowResult {
   name: string
   status: string
   errors: string[]
+  runId?: string
+  runUrl?: string
 }
 
 // Mirrors the terminal values of maestro-cli's UploadStatus.Status
@@ -18,10 +20,35 @@ const parser = new XMLParser({
   attributeNamePrefix: '',
   parseAttributeValue: false,
   trimValues: true,
-  // testsuite/testcase/failure can repeat. Forcing arrays makes shape predictable.
+  // testsuite/testcase/failure/property can repeat. Forcing arrays makes shape predictable.
   isArray: (name) =>
-    name === 'testsuite' || name === 'testcase' || name === 'failure',
+    name === 'testsuite' ||
+    name === 'testcase' ||
+    name === 'failure' ||
+    name === 'property',
 })
+
+// The CLI writes a flow's Maestro Cloud run as testcase properties
+// (JUnitTestSuiteReporter.kt). Older CLIs, and local runs, write none.
+interface JunitTestcase {
+  properties?: { property?: Array<Record<string, unknown>> }
+}
+
+function cloudRunLink(
+  testcase: JunitTestcase
+): Pick<FlowResult, 'runId' | 'runUrl'> {
+  const properties = testcase.properties?.property ?? []
+  const valueOf = (name: string): string | undefined => {
+    const value = properties.find((p) => p?.name === name)?.value
+    return typeof value === 'string' && value.length > 0 ? value : undefined
+  }
+  const runId = valueOf('cloud.runId')
+  const runUrl = valueOf('cloud.runUrl')
+  return {
+    ...(runId !== undefined && { runId }),
+    ...(runUrl !== undefined && { runUrl }),
+  }
+}
 
 function extractMessage(node: unknown): string {
   if (node === null || node === undefined) return ''
@@ -51,6 +78,7 @@ export function parseJunit(xml: string): FlowResult[] {
         name: String(tc.name),
         status: String(tc.status),
         errors,
+        ...cloudRunLink(tc),
       })
     }
   }

@@ -408,11 +408,17 @@ In order to access these variables you can use the following approach:
 
 - `MAESTRO_CLOUD_FLOW_RESULTS`
 
-  An array of objects with `name`, `status`, and `errors` fields.
+  An array of objects with `name`, `status`, and `errors` fields. When the CLI reports the flow's Maestro Cloud run, an object also has `runId` and `runUrl`, a link to that flow's results in the console.
 
   ```json
   [
-    { "name": "my-first-flow", "status": "SUCCESS", "errors": [] },
+    {
+      "name": "my-first-flow",
+      "status": "SUCCESS",
+      "errors": [],
+      "runId": "run_01example",
+      "runUrl": "https://app.maestro.dev/project/proj_01example/maestro-test/flow/run_01example"
+    },
     { "name": "my-second-flow", "status": "SUCCESS", "errors": [] },
     { "name": "my-cancelled-flow", "status": "CANCELED", "errors": [] }
   ]

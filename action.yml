@@ -69,7 +69,7 @@ outputs:
     description: "Terminal status of the upload (SUCCESS, ERROR, CANCELED, WARNING, STOPPED). Not set in async mode."
     value: ${{ steps.run.outputs.MAESTRO_CLOUD_UPLOAD_STATUS }}
   MAESTRO_CLOUD_FLOW_RESULTS:
-    description: "JSON array of per-flow results (name, status, errors). Empty when --async or no junit report was produced."
+    description: "JSON array of per-flow results (name, status, errors, and runId and runUrl when the CLI reports the flow's Maestro Cloud run). Empty when --async or no junit report was produced."
     value: ${{ steps.run.outputs.MAESTRO_CLOUD_FLOW_RESULTS }}
 runs:
   using: composite
